@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Search Engine - GitHub Repos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="page">
+    <h1>Mini Search Engine for GitHub Repositories</h1>
+    <p class="meta">Indexed repos: <strong>{{ indexed_count }}</strong> | GitHub token configured: <strong>{{ "yes" if github_token_set else "no" }}</strong></p>
+
+    {% if crawl_message %}
+      <p class="success">{{ crawl_message }}</p>
+    {% endif %}
+    {% if error_message %}
+      <p class="error">{{ error_message }}</p>
+    {% endif %}
+
+    <section class="card">
+      <h2>1) Crawl Repositories</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="crawl">
+
+        <label for="crawl_query">GitHub search query</label>
+        <input id="crawl_query" name="crawl_query" type="text" value="{{ crawl_query }}" required>
+
+        <div class="row">
+          <div>
+            <label for="per_page">Repos / page (1-100)</label>
+            <input id="per_page" name="per_page" type="number" min="1" max="100" value="{{ per_page }}">
+          </div>
+          <div>
+            <label for="max_pages">Pages (1-10)</label>
+            <input id="max_pages" name="max_pages" type="number" min="1" max="10" value="{{ max_pages }}">
+          </div>
+        </div>
+
+        <label class="checkbox">
+          <input name="include_readme" type="checkbox" {% if include_readme %}checked{% endif %}>
+          Include README text in index (slower, richer search)
+        </label>
+
+        <button type="submit">Crawl and Build Index</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>2) Search the Index</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="search">
+        <label for="search_query">Keyword query</label>
+        <input id="search_query" name="search_query" type="text" value="{{ search_query }}" placeholder="ml transformer web scraping" required>
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Results</h2>
+      {% if results %}
+        <ul class="results">
+          {% for item in results %}
+            <li>
+              <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.name }}</a>
+              <p>{{ item.description or "No description provided." }}</p>
+              <p class="meta">Score: {{ item.score }} | Stars: {{ item.stars }} | Language: {{ item.language or "N/A" }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No results yet. Crawl first, then run a search.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
